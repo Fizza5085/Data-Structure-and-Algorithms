@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QUEST | Interactive Heap Lecture</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172b40;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}header{background:#12334d;color:white;padding:32px 18px}header div,main{max-width:900px;margin:auto}h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:12px 0}h2{font-size:24px;line-height:1.3;margin-top:0}h3{font-size:18px}p{margin:10px 0}main{padding:16px}section{background:white;border:1px solid #d9e2ec;border-radius:14px;padding:20px;margin:16px 0}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav a{color:#174d75;background:#e4eef7;padding:8px 12px;border-radius:8px;text-decoration:none}button,input,select{font:inherit;padding:10px 13px;border-radius:8px;border:1px solid #8298aa;min-height:44px}button{background:#174d75;color:white;cursor:pointer;margin:4px 3px}button:disabled{opacity:.45;cursor:default}button.secondary{background:white;color:#174d75}input{width:110px}svg{width:100%;height:auto;display:block;max-width:560px;margin:auto}pre{background:#10283d;color:#eaf4ff;padding:16px;border-radius:8px;overflow:auto;font:14px/1.5 monospace;white-space:pre;tab-size:4}code{font-family:monospace}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;border-bottom:1px solid #dce4ed;text-align:left}th{background:#eaf1f7}.note{background:#eaf4f5;border-left:4px solid #087f80;padding:12px;margin:12px 0}.array{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}.cell{text-align:center;min-width:40px}.cell b{display:block;border:1px solid #91aabd;border-radius:6px;padding:7px;background:#eaf1f7}.cell small{display:block;color:#52677b}.active b{background:#ffdf9a}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.feedback{min-height:30px;font-weight:600;color:#174d75}.tag{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#087f80;font-weight:bold}header .tag{color:#a6e4e1}details{margin:12px 0;border-top:1px solid #dce4ed;padding-top:10px}summary{cursor:pointer;font-weight:bold}footer{text-align:center;padding:20px;color:#52677b}@media(max-width:480px){main{padding:9px}section{padding:14px}h2{font-size:21px}td,th{padding:6px;font-size:12px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.pulse{animation:flash .45s ease-out}@keyframes flash{from{opacity:.45}to{opacity:1}}
+</style></head><body><header><div><span class="tag">QUEST · Department of Telecommunication Engineering · CS212</span><h1>Heaps: learn by doing</h1><p>Min heap · Max heap · Array representation · Insertion · Deletion · Heap construction</p></div></header><main><nav><a href="#concept">Concept</a><a href="#indices">Array</a><a href="#lab">Animation lab</a><a href="#code">C++</a><a href="#telecom">Telecom</a><a href="#quiz">Quiz</a></nav><noscript><p class="note">JavaScript is disabled or this file is in a preview viewer. The explanations and code remain readable; open the file in a full browser for interactive activities.</p></noscript>
+<section id="concept"><span class="tag">01 · Understand</span><h2>What is a binary heap?</h2><p>A complete binary tree with a parent–child ordering rule. Complete means every level is filled except possibly the last, which is filled from left to right.</p><svg viewBox="0 0 340 150" role="img" aria-label="Max heap 90 with children 70 and 80; min heap 10 with children 30 and 20"><g stroke="#7890a5" stroke-width="2"><path d="M85 42L40 100M85 42L130 100M255 42L210 100M255 42L300 100"/></g><g fill="#dcebf6" stroke="#174d75"><circle cx="85" cy="42" r="21"/><circle cx="40" cy="100" r="20"/><circle cx="130" cy="100" r="20"/></g><g fill="#d9f1e9" stroke="#087f80"><circle cx="255" cy="42" r="21"/><circle cx="210" cy="100" r="20"/><circle cx="300" cy="100" r="20"/></g><g text-anchor="middle" font-size="14" fill="#172b40"><text x="85" y="47">90</text><text x="40" y="105">70</text><text x="130" y="105">80</text><text x="255" y="47">10</text><text x="210" y="105">30</text><text x="300" y="105">20</text><text x="85" y="143">MAX HEAP</text><text x="255" y="143">MIN HEAP</text></g></svg><table><tr><th>Max heap</th><th>Min heap</th></tr><tr><td>Parent ≥ children</td><td>Parent ≤ children</td></tr><tr><td>Largest at root</td><td>Smallest at root</td></tr></table><p class="note">A heap is not a BST or a sorted array. Siblings need not be ordered. Duplicates are allowed.</p><details><summary>Quick task: Is [50, 30, 70] a max heap?</summary>No. The right child 70 exceeds its parent 50.</details></section>
+<section id="indices"><span class="tag">02 · Connect tree and array</span><h2>Find a parent or child</h2><p>Store nodes in level order: <code>[90,70,80,20,40,30,60]</code>. No pointers are required.</p><p>Parent = floor((i−1)/2), for i &gt; 0; left = 2i+1; right = 2i+2. A child exists only if its index is less than the array size.</p><label for="idx">Choose index:</label> <select id="idx"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><p id="idxout" class="note">Index 1: value 70; parent 90; children 20 and 40.</p><details><summary>Practice: calculate the parent of index 6</summary>floor((6−1)/2) = 2; the parent is 80.</details></section>
+<section id="lab"><span class="tag">03 · Interactive animation lab</span><h2>Watch the heap change</h2><p>Choose a heap type. Insert a number or extract the root. Use Next to trace every swap, or Play to animate the operation.</p><div class="controls"><label for="kind">Heap type</label><select id="kind"><option value="max">Max heap</option><option value="min">Min heap</option></select><button id="reset" class="secondary">Reset</button></div><svg id="tree" viewBox="0 0 360 235" role="img" aria-label="Current heap tree"><text x="180" y="100" text-anchor="middle">Interactive tree loads in browser</text></svg><div id="array" class="array"></div><p id="status" class="note" aria-live="polite">Initial heap: 90, 70, 80, 20, 40, 30, 60.</p><div class="controls"><label for="val">Value</label><input id="val" type="number" value="100" min="-999" max="999" step="1"><button id="insert">Insert</button><button id="extract">Extract root</button><button id="build">Build from unordered array</button></div><div class="controls"><button id="prev" class="secondary">Previous</button><button id="next">Next step</button><button id="play">Play</button><button id="pause" class="secondary">Pause</button></div><p>Orange nodes show the positions involved in the current step. The array indices appear above each value.</p><details><summary>Task A: Insert 100 into the initial max heap</summary>Expected array: 100, 90, 80, 70, 40, 30, 60, 20. Reset and verify the eight-element result.</details><details><summary>Task B: Extract the root from the initial min heap</summary>Extract 10. Result: 20, 30, 60, 50, 40, 70.</details><details><summary>Task C: Build a max heap from [10,30,20,50,40,60,70]</summary>Expected: 70, 50, 60, 30, 40, 10, 20. Start at the last non-leaf index 2 and work backwards.</details></section>
+<section id="code"><span class="tag">04 · Program</span><h2>Complete C++ example: min and max heaps</h2><p>Compile with C++11 or newer in Code::Blocks. Change <code>maxHeap</code> to false to study the min heap. The same program implements insertion, extraction, peek, display and bottom-up construction.</p><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+bool better(int a, int b, bool maxHeap) {
+    return maxHeap ? a &gt; b : a &lt; b;
+}
+void insertHeap(vector&lt;int&gt;&amp; h, int x, bool maxHeap) {
+    h.push_back(x);
+    int i = int(h.size()) - 1;
+    while (i &gt; 0) {
+        int p = (i - 1) / 2;
+        if (!better(h[i], h[p], maxHeap)) break;
+        swap(h[i], h[p]);
+        i = p;
+    }
+}
+void siftDown(vector&lt;int&gt;&amp; h, int i, bool maxHeap) {
+    int n = int(h.size());
+    while (true) {
+        int best = i, l = 2*i+1, r = 2*i+2;
+        if (l &lt; n &amp;&amp; better(h[l], h[best], maxHeap)) best = l;
+        if (r &lt; n &amp;&amp; better(h[r], h[best], maxHeap)) best = r;
+        if (best == i) break;
+        swap(h[i], h[best]);
+        i = best;
+    }
+}
+void buildHeap(vector&lt;int&gt;&amp; h, bool maxHeap) {
+    for (int i = int(h.size())/2-1; i &gt;= 0; --i)
+        siftDown(h, i, maxHeap);
+}
+void extractRoot(vector&lt;int&gt;&amp; h, bool maxHeap) {
+    if (h.empty()) { cout &lt;&lt; "Empty heap\n"; return; }
+    cout &lt;&lt; "Extracted: " &lt;&lt; h[0] &lt;&lt; '\n';
+    h[0] = h.back();
+    h.pop_back();
+    if (!h.empty()) siftDown(h, 0, maxHeap);
+}
+void display(const vector&lt;int&gt;&amp; h) {
+    for (int x : h) cout &lt;&lt; x &lt;&lt; ' ';
+    cout &lt;&lt; '\n';
+}
+int main() {
+    bool maxHeap = true;
+    vector&lt;int&gt; h = {10,30,20,50,40,60,70};
+    buildHeap(h, maxHeap);
+    display(h);
+    insertHeap(h, 100, maxHeap);
+    display(h);
+    if (!h.empty()) cout &lt;&lt; "Root: " &lt;&lt; h[0] &lt;&lt; '\n';
+    extractRoot(h, maxHeap);
+    display(h);
+}</code></pre><details><summary>Expected output (max heap)</summary><pre>70 50 60 30 40 10 20
+100 70 60 50 40 10 20 30
+Root: 100
+Extracted: 100
+70 50 60 30 40 10 20</pre></details><h3>Why does it work?</h3><p><b>Insertion:</b> append at the end, compare with parent, swap upward. <b>Extraction:</b> replace root with last element, remove last, swap downward with the better child. <b>Build:</b> sift down from the last non-leaf node to the root.</p><h3>STL shortcut</h3><pre><code>#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+#include &lt;functional&gt;
+using namespace std;
+int main() {
+    priority_queue&lt;int&gt; mx;
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; mn;
+    for (int x : {40,20,60,10,80}) {
+        mx.push(x); mn.push(x);
+    }
+    cout &lt;&lt; mx.top() &lt;&lt; " " &lt;&lt; mn.top();
+}</code></pre><p>Output: 80 10. Use top() to peek, pop() to remove, and empty() before accessing the root.</p><table><tr><th>Operation</th><th>Worst-case heap work</th></tr><tr><td>Peek</td><td>O(1)</td></tr><tr><td>Insert / extract root</td><td>O(log n)</td></tr><tr><td>Bottom-up build</td><td>O(n)</td></tr><tr><td>Search arbitrary key</td><td>O(n)</td></tr></table><p>Vector expansion can occasionally add O(n) insertion work. Iterative sift operations use O(1) auxiliary space.</p></section>
+<section id="telecom"><span class="tag">05 · Apply</span><h2>QUEST campus packet scheduling</h2><p>Imagine five packets arriving at a hypothetical campus router. Larger priority means earlier transmission. This is an illustrative strict-priority policy, not a real QUEST network measurement or a 5G standard.</p><table><tr><th>Packet</th><th>Application</th><th>Priority</th></tr><tr><td>101</td><td>Email</td><td>3</td></tr><tr><td>102</td><td>Voice</td><td>5</td></tr><tr><td>103</td><td>Download</td><td>1</td></tr><tr><td>104</td><td>Video</td><td>4</td></tr><tr><td>105</td><td>Web</td><td>2</td></tr></table><button id="send">Transmit next packet</button><button id="restart" class="secondary">Restart</button><p id="packetout" class="note" aria-live="polite">Predict the first packet to be transmitted.</p><details><summary>Programming task and solution hint</summary>Use priority_queue&lt;pair&lt;int,int&gt;&gt; with priority as the first field and packet ID as the second. These priorities are distinct. For equal priorities, define an explicit arrival-order tie breaker.</details><pre><code>#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;utility&gt;
+using namespace std;
+int main() {
+    priority_queue&lt;pair&lt;int,int&gt;&gt; packets;
+    packets.push({3,101}); packets.push({5,102});
+    packets.push({1,103}); packets.push({4,104});
+    packets.push({2,105});
+    while (!packets.empty()) {
+        cout &lt;&lt; packets.top().second &lt;&lt; " ";
+        packets.pop();
+    }
+}</code></pre><p>Task: change the priorities, predict the transmission order, then verify it. Explain why strict priority can delay low-priority traffic.</p></section>
+<section id="quiz"><span class="tag">06 · Check your understanding</span><h2>Mini interview challenge</h2><div id="questions"></div><p id="score" class="note" aria-live="polite">Score: 0 / 6</p><button id="retry" class="secondary">Retry quiz</button><noscript><p>Practice: define a complete tree; find the parent of index 6; explain insertion, extraction and heap construction; state the complexity of arbitrary search.</p></noscript></section></main><footer>QUEST · DSA learning resource · Offline-ready · No external libraries</footer>
+<script>
+(function(){'use strict';var $=function(id){return document.getElementById(id);};var base=[90,70,80,20,40,30,60], min=[10,30,20,50,40,60,70], a=base.slice(), frames=[], pos=0, timer=null;function better(x,y){return $('kind').value==='max'?x>y:x<y;}function snap(msg,hi){frames.push({a:a.slice(),msg:msg,hi:hi||[]});}function swap(i,j){var t=a[i];a[i]=a[j];a[j]=t;}function down(i){while(true){var l=2*i+1,r=l+1,k=i;if(l<a.length&&better(a[l],a[k]))k=l;if(r<a.length&&better(a[r],a[k]))k=r;if(k===i){snap('Heap property satisfied at index '+i+'.',[i]);break;}snap('Compare index '+i+' with its better child '+k+'.',[i,k]);swap(i,k);snap('Swap indices '+i+' and '+k+'.',[i,k]);i=k;}}function point(i){var level=Math.floor(Math.log(i+1)/Math.LN2), first=Math.pow(2,level)-1;return [360*(i-first+.5)/Math.pow(2,level),25+level*60];}function stop(){if(timer!==null){clearInterval(timer);timer=null;}}function draw(){var f=frames[pos],s='',i,p,q,hot;for(i=1;i<f.a.length;i++){p=point(i);q=point(Math.floor((i-1)/2));s+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#8ba1b4" stroke-width="2"/>';}for(i=0;i<f.a.length;i++){p=point(i);hot=f.hi.indexOf(i)>=0;s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="18" fill="'+(hot?'#ffdf9a':'#dcebf6')+'" stroke="#174d75"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="12" fill="#172b40">'+f.a[i]+'</text>';}if(!f.a.length)s='<text x="180" y="100" text-anchor="middle">Empty heap</text>';$('tree').innerHTML=s;var html='';for(i=0;i<f.a.length;i++)html+='<div class="cell '+(f.hi.indexOf(i)>=0?'active':'')+'"><small>'+i+'</small><b>'+f.a[i]+'</b></div>';$('array').innerHTML=html;$('status').textContent='Step '+(pos+1)+' / '+frames.length+': '+f.msg;$('prev').disabled=pos===0;$('next').disabled=pos===frames.length-1;$('play').disabled=pos===frames.length-1;var busy=pos!==frames.length-1;$('insert').disabled=busy||a.length>=15;$('extract').disabled=busy||!a.length;$('build').disabled=busy;$('tree').classList.remove('pulse');void $('tree').getBoundingClientRect();$('tree').classList.add('pulse');}function start(){stop();frames=[];pos=0;snap('Initial array for this operation.');}function reset(){stop();a=($('kind').value==='max'?base:min).slice();frames=[];pos=0;snap('Initial '+$('kind').value+' heap.');draw();} $('kind').onchange=reset;$('reset').onclick=reset;$('insert').onclick=function(){var raw=$('val').value,x=Number(raw);if(raw.trim()===''||!isFinite(x)||Math.floor(x)!==x||Math.abs(x)>999){$('status').textContent='Enter an integer from −999 to 999.';return;}start();a.push(x);var i=a.length-1;snap('Append '+x+' at index '+i+'.',[i]);while(i>0){var p=Math.floor((i-1)/2);snap('Compare '+a[i]+' with parent '+a[p]+'.',[i,p]);if(!better(a[i],a[p]))break;swap(i,p);snap('Swap with parent.',[i,p]);i=p;}snap('Insertion complete.');draw();};$('extract').onclick=function(){start();var root=a[0],last=a.pop();if(a.length){a[0]=last;snap('Remove '+root+'; move last element to root.',[0]);down(0);}snap('Extracted '+root+'.');draw();};$('build').onclick=function(){stop();a=[10,30,20,50,40,60,70];frames=[];pos=0;snap('Unordered array. Start at index 2.');for(var i=Math.floor(a.length/2)-1;i>=0;i--){snap('Heapify subtree at index '+i+'.',[i]);down(i);}snap('Heap construction complete.');draw();};$('next').onclick=function(){stop();if(pos<frames.length-1)pos++;draw();};$('prev').onclick=function(){stop();if(pos>0)pos--;draw();};$('play').onclick=function(){stop();timer=setInterval(function(){if(pos<frames.length-1){pos++;draw();}if(pos===frames.length-1)stop();},850);};$('pause').onclick=stop;$('idx').onchange=function(){var i=Number(this.value),l=2*i+1,r=l+1;$('idxout').textContent='Index '+i+': value '+base[i]+'; parent '+(i?base[Math.floor((i-1)/2)]:'none')+'; left '+(l<base.length?base[l]:'none')+'; right '+(r<base.length?base[r]:'none')+'.';};var order=[102,104,101,105,103],sent=[];$('send').onclick=function(){if(sent.length<order.length)sent.push(order[sent.length]);$('packetout').textContent='Transmission order: '+sent.join(' → ')+(sent.length===5?' (complete)':'');this.disabled=sent.length===5;};$('restart').onclick=function(){sent=[];$('send').disabled=false;$('packetout').textContent='Predict the first packet to be transmitted.';};var quiz=[['Which tree shape is required?',['Complete','Any binary tree','BST'],0,'The last level fills left to right.'],['Where is the minimum in a min heap?',['Leaf','Root','Right child'],1,'The root is no greater than any descendant.'],['Parent index of index 6?',['2','3','5'],0,'floor((6−1)/2) = 2.'],['After insertion, restore order using:',['Sift down','Sift up','Inorder'],1,'Append first, then compare with parents.'],['Root deletion replaces root with:',['First child','Last element','Random node'],1,'Removing the last position preserves completeness.'],['Bottom-up build complexity?',['O(n²)','O(n log n)','O(n)'],2,'Most nodes have small height.']];var answers={};function renderQuiz(){var host=$('questions');host.innerHTML='';quiz.forEach(function(q,i){var d=document.createElement('div'),h=document.createElement('h3');h.textContent=(i+1)+'. '+q[0];d.appendChild(h);q[1].forEach(function(t,j){var b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=function(){if(answers[i]!==undefined)return;answers[i]=j;renderQuiz();};b.disabled=answers[i]!==undefined;d.appendChild(b);});if(answers[i]!==undefined){var p=document.createElement('p');p.className='feedback';p.textContent=(answers[i]===q[2]?'Correct. ':'Incorrect. ')+q[3];d.appendChild(p);}host.appendChild(d);});var score=0;quiz.forEach(function(q,i){if(answers[i]===q[2])score++;});$('score').textContent='Score: '+score+' / '+quiz.length;}$('retry').onclick=function(){answers={};renderQuiz();};reset();renderQuiz();})();
+</script></body></html>
